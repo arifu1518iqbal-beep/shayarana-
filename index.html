@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shayarana - Shayari Ka Muqaam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Noto+Nastaliq+Urdu:wght@400;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root{--bg:#0a0a0f;--bg2:#12121a;--card:#1a1a28;--gold:#d4a646;--gold-light:#f0d58c;--gold-dark:#a67c2e;--accent:#c9302c;--fg:#f0ece2;--fg-muted:#9a9aad;--border:#2a2a3e;--success:#27ae60;--danger:#e74c3c;--purple:#6a11cb;--blue:#2575fc;--phonepe:#5f259f;--pending:#f39c12;--approved:#27ae60;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden;min-height:100vh;}
+        ::-webkit-scrollbar{width:8px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--gold-dark);border-radius:4px;}
+        #bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+        .orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;}
+        .orb1{width:500px;height:500px;background:rgba(212,166,70,0.07);top:-100px;right:-100px;animation:oF1 20s ease-in-out infinite;}
+        .orb2{width:400px;height:400px;background:rgba(201,48,44,0.05);bottom:-100px;left:-100px;animation:oF2 25s ease-in-out infinite;}
+        .orb3{width:300px;height:300px;background:rgba(95,37,159,0.05);top:50%;left:50%;transform:translate(-50%,-50%);animation:oF3 18s ease-in-out infinite;}
+        @keyframes oF1{0%,100%{transform:translate(0,0);}50%{transform:translate(-80px,80px);}}
+        @keyframes oF2{0%,100%{transform:translate(0,0);}50%{transform:translate(60px,-60px);}}
+        @keyframes oF3{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-40%,-60%) scale(1.3);}}
+        .navbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:14px 30px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(20px);background:rgba(10,10,15,0.75);border-bottom:1px solid rgba(212,166,70,0.1);transition:all 0.4s;}
+        .navbar.scrolled{padding:10px 30px;background:rgba(10,10,15,0.95);}
+        .nav-brand{display:flex;align-items:center;gap:12px;cursor:pointer;}
+        .nav-logo{width:42px;height:42px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--bg);font-weight:900;font-family:'Noto Nastaliq Urdu',serif;}
+        .nav-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+        .nav-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+        .nbtn{padding:8px 16px;color:var(--fg-muted);font-size:13px;font-weight:500;border-radius:8px;cursor:pointer;border:none;background:none;font-family:'Poppins',sans-serif;transition:all 0.3s;display:inline-flex;align-items:center;gap:6px;}
+        .nbtn:hover{color:var(--gold);background:rgba(212,166,70,0.08);}
+        .nbtn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:var(--bg)!important;font-weight:600;padding:10px 22px;border-radius:10px;}
+        .nbtn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(212,166,70,0.3);}
+        .nbtn-outline{border:1.5px solid var(--gold-dark);color:var(--gold)!important;font-weight:500;padding:9px 20px;border-radius:10px;}
+        .nbtn-outline:hover{background:rgba(212,166,70,0.1);border-color:var(--gold);}
+        .nbtn-admin{background:rgba(201,48,44,0.12);color:var(--accent)!important;border:1px solid rgba(201,48,44,0.25);padding:8px 14px;border-radius:10px;font-size:12px;}
+        .nbtn-admin:hover{background:rgba(201,48,44,0.22);border-color:var(--accent);}
+        .nbtn-logout{padding:6px 14px;background:rgba(231,76,60,0.1);color:var(--danger);border:1px solid rgba(231,76,60,0.2);border-radius:8px;font-size:12px;font-weight:500;transition:all 0.3s;cursor:pointer;font-family:'Poppins',sans-serif;}
+        .nbtn-logout:hover{background:var(--danger);color:white;border-color:var(--danger);}
+        .user-pill{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;background:rgba(212,166,70,0.06);border:1px solid rgba(212,166,70,0.12);border-radius:12px;}
+        .user-pill-avatar{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:700;font-size:13px;}
+        .user-pill-name{font-size:13px;font-weight:600;color:var(--gold);}
+        .page{display:none;position:relative;z-index:1;}.page.active{display:block;}
+        .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 20px 80px;position:relative;}
+        .hero-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid rgba(212,166,70,0.06);border-radius:50%;animation:ringRot 30s linear infinite;}
+        .hero-ring:nth-child(1){width:600px;height:600px;}.hero-ring:nth-child(2){width:440px;height:440px;animation-direction:reverse;animation-duration:22s;border-color:rgba(212,166,70,0.04);}
+        @keyframes ringRot{from{transform:translate(-50%,-50%) rotate(0deg);}to{transform:translate(-50%,-50%) rotate(360deg);}}
+        .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 22px;background:rgba(212,166,70,0.08);border:1px solid rgba(212,166,70,0.15);border-radius:50px;color:var(--gold);font-size:13px;font-weight:500;margin-bottom:30px;animation:fu 0.8s ease 0.2s both;}
+        .hero h1{font-family:'Playfair Display',serif;font-size:clamp(40px,7vw,88px);font-weight:900;line-height:1.1;margin-bottom:10px;animation:fu 0.8s ease 0.4s both;}
+        .hero h1 .gld{background:linear-gradient(135deg,var(--gold-light),var(--gold),var(--gold-dark));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+        .hero-urdu{font-family:'Noto Nastaliq Urdu',serif;font-size:clamp(26px,4vw,46px);color:var(--gold);opacity:0.8;direction:rtl;margin-bottom:24px;animation:fu 0.8s ease 0.5s both;}
+        .hero-sub{font-size:clamp(15px,2vw,19px);color:var(--fg-muted);max-width:580px;line-height:1.7;margin-bottom:40px;font-weight:300;animation:fu 0.8s ease 0.6s both;}
+        .hero-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;animation:fu 0.8s ease 0.8s both;}
+        .hero-arrow{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);color:var(--fg-muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:bnc 2s ease-in-out infinite;}
+        @keyframes fu{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+        @keyframes bnc{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(10px);}}
+        .sec{padding:80px 20px;}.sec-in{max-width:1200px;margin:0 auto;}
+        .sec-head{text-align:center;margin-bottom:56px;}
+        .sec-label{display:inline-flex;align-items:center;gap:8px;color:var(--gold);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:3px;margin-bottom:14px;}
+        .sec-label::before,.sec-label::after{content:'';width:30px;height:1px;background:var(--gold-dark);}
+        .sec-title{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,46px);font-weight:900;line-height:1.2;margin-bottom:14px;}
+        .sec-desc{color:var(--fg-muted);font-size:15px;max-width:520px;margin:0 auto;line-height:1.7;}
+        .divider{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 0;}
+        .divider .ln{width:50px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dark));}
+        .divider .ln:last-child{background:linear-gradient(90deg,var(--gold-dark),transparent);}
+        .divider .dm{width:7px;height:7px;background:var(--gold);transform:rotate(45deg);}
+        .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:26px;}
+        .pcard{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:34px;position:relative;overflow:hidden;transition:all 0.4s;}
+        .pcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity 0.4s;}
+        .pcard:hover::before{opacity:1;}
+        .pcard:hover{transform:translateY(-5px);border-color:rgba(212,166,70,0.2);box-shadow:0 18px 50px rgba(0,0,0,0.4);}
+        .pcard-top{display:flex;align-items:center;gap:14px;margin-bottom:22px;}
+        .pavt{width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:'Noto Nastaliq Urdu',serif;font-size:22px;font-weight:700;color:var(--bg);flex-shrink:0;}
+        .pavt.c1{background:linear-gradient(135deg,#2e7d32,#1b5e20);}.pavt.c2{background:linear-gradient(135deg,#c62828,#8e0000);}
+        .pavt.c3{background:linear-gradient(135deg,#4a148c,#311b92);}.pavt.c4{background:linear-gradient(135deg,#e65100,#bf360c);}
+        .pavt.c5{background:linear-gradient(135deg,#0277bd,#01579b);}.pavt.c6{background:linear-gradient(135deg,#880e4f,#560027);}
+        .pinfo h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:2px;}
+        .pinfo span{font-size:13px;color:var(--gold);font-weight:500;}
+        .pshayari{font-family:'Noto Nastaliq Urdu',serif;font-size:21px;line-height:2.2;color:var(--fg);direction:rtl;text-align:right;padding:18px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px;white-space:pre-line;}
+        .ptrans{font-size:13px;color:var(--fg-muted);line-height:1.7;font-style:italic;margin-bottom:12px;}
+        .ptag{display:inline-block;padding:4px 12px;background:rgba(212,166,70,0.08);border:1px solid rgba(212,166,70,0.15);border-radius:20px;color:var(--gold);font-size:12px;font-weight:500;}
+        .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:22px;}
+        .ccard{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px;transition:all 0.3s;}
+        .ccard:hover{transform:translateY(-3px);border-color:rgba(212,166,70,0.15);box-shadow:0 10px 35px rgba(0,0,0,0.3);}
+        .ccard-shayari{font-family:'Noto Nastaliq Urdu',serif;font-size:18px;line-height:2.2;direction:rtl;text-align:right;margin-bottom:18px;color:var(--fg);white-space:pre-line;}
+        .ccard-foot{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--border);}
+        .ccard-author{display:flex;align-items:center;gap:10px;}
+        .cavt{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:700;font-size:13px;}
+        .cau-name{font-size:13px;font-weight:600;}.cau-addr{font-size:11px;color:var(--fg-muted);}
+        .ccard-title{font-size:11px;color:var(--gold);background:rgba(212,166,70,0.08);padding:4px 10px;border-radius:20px;font-weight:500;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+        .no-data{text-align:center;padding:50px 20px;color:var(--fg-muted);}
+        .no-data i{font-size:44px;color:var(--gold-dark);margin-bottom:14px;display:block;}
+        .mysp{padding:110px 20px 80px;min-height:100vh;}.mysp-in{max-width:900px;margin:0 auto;}
+        .mysp-profile{display:flex;align-items:center;gap:18px;margin-bottom:36px;padding:26px;background:var(--card);border:1px solid var(--border);border-radius:20px;}
+        .mysp-avt{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:900;font-size:26px;font-family:'Playfair Display',serif;flex-shrink:0;}
+        .mysp-info h2{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:4px;}
+        .mysp-info p{font-size:12px;color:var(--fg-muted);}.mysp-info p i{color:var(--gold);margin-right:3px;}
+        .write-box{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:36px;margin-bottom:36px;position:relative;overflow:hidden;}
+        .write-box::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 30%,rgba(212,166,70,0.03),transparent 60%);pointer-events:none;}
+        .write-box h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:22px;display:flex;align-items:center;gap:10px;}.write-box h3 i{color:var(--gold);}
+        .fg{margin-bottom:18px;position:relative;}.fg label{display:block;font-size:14px;font-weight:500;color:var(--fg);margin-bottom:7px;}.fg .req{color:var(--accent);margin-left:3px;}
+        .finp{width:100%;padding:13px 16px;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;color:var(--fg);font-size:15px;font-family:'Poppins',sans-serif;transition:all 0.3s;outline:none;}
+        .finp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,166,70,0.1);}
+        .finp::placeholder{color:var(--fg-muted);opacity:0.5;}
+        textarea.finp{min-height:160px;resize:vertical;line-height:2;font-family:'Noto Nastaliq Urdu','Poppins',serif;font-size:18px;direction:rtl;text-align:right;}
+        .shayari-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:-10px;margin-bottom:20px;}
+        .btn-translate{padding:10px 22px;background:linear-gradient(135deg,var(--purple),var(--blue));color:white;border:none;border-radius:10px;font-size:13px;font-weight:600;font-family:'Poppins',sans-serif;cursor:pointer;transition:all 0.3s;display:inline-flex;align-items:center;gap:8px;}
+        .btn-translate:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(106,17,203,0.3);}
+        .shayari-hint{font-size:11px;color:var(--fg-muted);display:flex;align-items:center;gap:4px;}.shayari-hint i{color:var(--purple);}
+        .pass-wrap{position:relative;}.pass-wrap .finp{padding-right:48px;}
+        .pass-toggle{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--fg-muted);cursor:pointer;font-size:16px;padding:4px;transition:color 0.3s;z-index:2;}
+        .pass-toggle:hover{color:var(--gold);}
+        .google-btn{width:100%;padding:13px 20px;background:#fff;color:#3c4043;border:1px solid #dadce0;border-radius:12px;font-size:14px;font-weight:500;font-family:'Poppins',sans-serif;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px;}
+        .google-btn:hover{background:#f8f9fa;box-shadow:0 2px 12px rgba(0,0,0,0.15);transform:translateY(-1px);}
+        .google-btn svg{width:20px;height:20px;flex-shrink:0;}
+        .or-divider{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+        .or-divider .or-line{flex:1;height:1px;background:var(--border);}
+        .or-divider .or-text{font-size:12px;color:var(--fg-muted);font-weight:500;text-transform:uppercase;letter-spacing:1px;}
+        .btn-sub{width:100%;padding:15px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:var(--bg);border:none;border-radius:12px;font-size:15px;font-weight:700;font-family:'Poppins',sans-serif;cursor:pointer;transition:all 0.3s;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+        .btn-sub:hover{transform:translateY(-2px);box-shadow:0 10px 40px rgba(212,166,70,0.3);}
+        .my-list h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:22px;display:flex;align-items:center;gap:10px;}.my-list h3 i{color:var(--gold);}
+        .my-item{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px;margin-bottom:14px;transition:all 0.3s;animation:slideIn 0.5s ease;}
+        .my-item:hover{border-color:rgba(212,166,70,0.15);}
+        .my-item-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+        .my-item-title{font-size:14px;font-weight:600;color:var(--gold);display:flex;align-items:center;gap:6px;}
+        .my-item-date{font-size:11px;color:var(--fg-muted);display:flex;align-items:center;gap:6px;}
+        .my-item-text{font-family:'Noto Nastaliq Urdu',serif;font-size:19px;line-height:2.2;direction:rtl;text-align:right;color:var(--fg);margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);white-space:pre-line;}
+        .my-item-acts{display:flex;gap:8px;justify-content:flex-end;}
+        .btn-del{padding:6px 14px;background:rgba(231,76,60,0.1);color:var(--danger);border:1px solid rgba(231,76,60,0.2);border-radius:8px;cursor:pointer;font-size:12px;font-family:'Poppins',sans-serif;font-weight:500;transition:all 0.3s;display:inline-flex;align-items:center;gap:5px;}
+        .btn-del:hover{background:var(--danger);color:white;border-color:var(--danger);}
+        @keyframes slideIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+        /* STATUS BADGES */
+        .badge-pending{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;background:rgba(243,156,18,0.12);border:1px solid rgba(243,156,18,0.3);border-radius:20px;color:var(--pending);font-size:11px;font-weight:600;}
+        .badge-approved{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;background:rgba(39,174,96,0.12);border:1px solid rgba(39,174,96,0.3);border-radius:20px;color:var(--approved);font-size:11px;font-weight:600;}
+        .success-card{background:linear-gradient(135deg,rgba(243,156,18,0.08),rgba(212,166,70,0.08));border:1px solid rgba(243,156,18,0.25);border-radius:20px;padding:30px;margin-bottom:30px;text-align:center;animation:popIn 0.6s ease;}
+        @keyframes popIn{0%{opacity:0;transform:scale(0.8);}60%{transform:scale(1.02);}100%{opacity:1;transform:scale(1);}}
+        .success-card .sc-icon{width:60px;height:60px;border-radius:50%;background:var(--pending);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;color:white;font-size:28px;animation:checkBounce 0.8s ease 0.3s both;}
+        @keyframes checkBounce{0%{transform:scale(0);}50%{transform:scale(1.2);}100%{transform:scale(1);}}
+        .success-card h4{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--pending);margin-bottom:8px;}
+        .success-card .sc-shayari{font-family:'Noto Nastaliq Urdu',serif;font-size:22px;line-height:2.2;direction:rtl;text-align:right;color:var(--fg);padding:20px;background:rgba(0,0,0,0.2);border-radius:14px;margin:16px 0;white-space:pre-line;}
+        .success-card .sc-title{font-size:14px;color:var(--gold);font-weight:600;}
+        .success-card .sc-hint{font-size:12px;color:var(--pending);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;}
+        .phonepe-card{background:linear-gradient(135deg,rgba(95,37,159,0.12),rgba(95,37,159,0.05));border:1px solid rgba(95,37,159,0.3);border-radius:18px;padding:24px;margin-bottom:28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+        .phonepe-icon{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#5f259f,#7b2fa0);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0;}
+        .phonepe-info h4{font-size:16px;font-weight:700;color:var(--fg);margin-bottom:4px;}
+        .phonepe-info p{font-size:12px;color:var(--fg-muted);margin-bottom:8px;}
+        .phonepe-num{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;background:rgba(95,37,159,0.15);border:1px solid rgba(95,37,159,0.3);border-radius:10px;font-size:16px;font-weight:700;color:#d4a0f5;letter-spacing:1px;}
+        .phonepe-num i{color:#5f259f;font-size:18px;}
+        .phonepe-copy{padding:6px 14px;background:linear-gradient(135deg,#5f259f,#7b2fa0);color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;font-family:'Poppins',sans-serif;cursor:pointer;transition:all 0.3s;display:inline-flex;align-items:center;gap:5px;}
+        .phonepe-copy:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(95,37,159,0.4);}
+        /* ADMIN */
+        .admin-phonepe{background:linear-gradient(135deg,rgba(95,37,159,0.1),rgba(212,166,70,0.05));border:1px solid rgba(95,37,159,0.25);border-radius:18px;padding:28px;margin-bottom:30px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+        .admin-phonepe .ap-icon{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#5f259f,#7b2fa0);display:flex;align-items:center;justify-content:center;font-size:28px;color:white;flex-shrink:0;}
+        .admin-phonepe .ap-info h3{font-size:18px;font-weight:700;margin-bottom:4px;}
+        .admin-phonepe .ap-info p{font-size:13px;color:var(--fg-muted);margin-bottom:10px;}
+        .admin-phonepe .ap-num{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;background:rgba(95,37,159,0.15);border:1px solid rgba(95,37,159,0.3);border-radius:12px;font-size:20px;font-weight:700;color:#d4a0f5;letter-spacing:2px;}
+        .admin-phonepe .ap-num i{color:#5f259f;font-size:22px;}
+        .admp{padding:100px 20px 80px;min-height:100vh;}.admp-in{max-width:1100px;margin:0 auto;}
+        .astats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:30px;}
+        .astat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center;}
+        .astat .anum{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--gold);}
+        .astat .anum.pending-num{color:var(--pending);}
+        .astat .anum.approved-num{color:var(--approved);}
+        .astat .alab{font-size:10px;color:var(--fg-muted);margin-top:3px;}
+        /* ADMIN PENDING SECTION */
+        .pending-section{margin-bottom:40px;}
+        .pending-section h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+        .pending-section h3 .count-badge{background:var(--pending);color:#000;font-size:13px;font-weight:700;padding:2px 10px;border-radius:20px;}
+        .pending-card{background:var(--card);border:2px solid rgba(243,156,18,0.25);border-radius:18px;padding:24px;margin-bottom:16px;position:relative;transition:all 0.3s;}
+        .pending-card:hover{border-color:rgba(243,156,18,0.5);}
+        .pending-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+        .pending-card-user{display:flex;align-items:center;gap:12px;}
+        .pending-card-avatar{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--pending),#e67e22);display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:700;font-size:16px;}
+        .pending-card-user-info .name{font-size:15px;font-weight:600;}
+        .pending-card-user-info .details{font-size:11px;color:var(--fg-muted);}
+        .pending-card-title{font-size:14px;font-weight:600;color:var(--gold);display:flex;align-items:center;gap:6px;}
+        .pending-card-shayari{font-family:'Noto Nastaliq Urdu',serif;font-size:20px;line-height:2.2;direction:rtl;text-align:right;color:var(--fg);margin-bottom:18px;padding:16px;background:rgba(0,0,0,0.2);border-radius:12px;white-space:pre-line;}
+        .pending-card-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;}
+        .btn-approve{padding:10px 24px;background:linear-gradient(135deg,var(--approved),#219a52);color:white;border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:'Poppins',sans-serif;cursor:pointer;transition:all 0.3s;display:inline-flex;align-items:center;gap:8px;}
+        .btn-approve:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(39,174,96,0.4);}
+        .btn-reject{padding:10px 24px;background:rgba(231,76,60,0.1);color:var(--danger);border:1.5px solid rgba(231,76,60,0.3);border-radius:10px;font-size:14px;font-weight:600;font-family:'Poppins',sans-serif;cursor:pointer;transition:all 0.3s;display:inline-flex;align-items:center;gap:8px;}
+        .btn-reject:hover{background:var(--danger);color:white;border-color:var(--danger);}
+        .approved-section h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px;color:var(--approved);}
+        .atbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+        .atbl-head{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+        .atbl-head h3{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;}
+        .atbl{width:100%;border-collapse:collapse;}
+        .atbl th{padding:10px 14px;text-align:left;font-size:10px;font-weight:600;color:var(--fg-muted);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);background:var(--bg2);}
+        .atbl td{padding:10px 14px;font-size:12px;border-bottom:1px solid rgba(42,42,62,0.5);vertical-align:top;}
+        .atbl tr:hover td{background:rgba(212,166,70,0.03);}
+        .atbl .sh-cell{font-family:'Noto Nastaliq Urdu',serif;font-size:14px;direction:rtl;text-align:right;max-width:200px;line-height:1.8;white-space:pre-line;}
+        .adm-del{padding:5px 10px;background:rgba(231,76,60,0.1);color:var(--danger);border:1px solid rgba(231,76,60,0.2);border-radius:6px;cursor:pointer;font-size:10px;font-family:'Poppins',sans-serif;font-weight:500;transition:all 0.3s;}
+        .adm-del:hover{background:var(--danger);color:white;border-color:var(--danger);}
+        .modal-bg{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;}
+        .modal-bg.show{display:flex;}
+        .modal-box{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:38px;max-width:460px;width:100%;position:relative;animation:mSlide 0.4s ease;max-height:90vh;overflow-y:auto;}
+        @keyframes mSlide{from{opacity:0;transform:translateY(30px) scale(0.95);}to{opacity:1;transform:translateY(0) scale(1);}}
+        .modal-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:none;background:var(--bg);color:var(--fg-muted);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.3s;z-index:5;}
+        .modal-x:hover{background:var(--accent);color:white;}
+        .modal-box h2{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:6px;}
+        .modal-box .mdesc{color:var(--fg-muted);font-size:13px;margin-bottom:24px;}
+        .tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:24px;border:1px solid var(--border);}
+        .tab-b{flex:1;padding:10px;text-align:center;border-radius:10px;border:none;background:transparent;color:var(--fg-muted);font-size:14px;font-weight:500;cursor:pointer;font-family:'Poppins',sans-serif;transition:all 0.3s;}
+        .tab-b.on{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:var(--bg);font-weight:600;}
+        .tab-pane{display:none;}.tab-pane.on{display:block;}
+        .google-modal{max-width:480px!important;}
+        .google-header{text-align:center;margin-bottom:28px;}
+        .google-logo-big{width:80px;height:80px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:white;border-radius:20px;box-shadow:0 4px 20px rgba(0,0,0,0.15);}
+        .google-logo-big svg{width:48px;height:48px;}
+        .google-header h2{font-family:'Poppins',sans-serif;font-size:22px;font-weight:600;color:var(--fg);margin-bottom:6px;}
+        .google-header p{font-size:13px;color:var(--fg-muted);}
+        .gmail-field{position:relative;margin-bottom:16px;}
+        .gmail-field .finp{padding-right:130px;}
+        .gmail-suffix{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:rgba(212,166,70,0.08);border:1px solid rgba(212,166,70,0.15);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--gold);font-weight:500;pointer-events:none;}
+        .toast-box{position:fixed;top:85px;right:20px;z-index:3000;display:flex;flex-direction:column;gap:10px;}
+        .toast{padding:13px 22px;border-radius:12px;font-size:13px;font-weight:500;color:white;box-shadow:0 10px 40px rgba(0,0,0,0.3);animation:tIn 0.4s ease,tOut 0.4s ease 3s forwards;display:flex;align-items:center;gap:8px;max-width:350px;}
+        .toast.suc{background:#27ae60;}.toast.err{background:#e74c3c;}.toast.inf{background:var(--gold-dark);}
+        @keyframes tIn{from{opacity:0;transform:translateX(100px);}to{opacity:1;transform:translateX(0);}}
+        @keyframes tOut{from{opacity:1;transform:translateX(0);}to{opacity:0;transform:translateX(100px);}}
+        .ftr{position:relative;z-index:1;border-top:1px solid var(--border);padding:36px 20px;text-align:center;background:var(--bg2);}
+        .ftr-brand{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+        .ftr-txt{color:var(--fg-muted);font-size:12px;}
+        .rv{opacity:0;transform:translateY(40px);transition:all 0.8s ease;}.rv.vis{opacity:1;transform:translateY(0);}
+        @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-10px);}40%{transform:translateX(10px);}60%{transform:translateX(-10px);}80%{transform:translateX(10px);}}
+        .shake{animation:shake 0.5s ease;}
+        @media(max-width:768px){.navbar{padding:10px 14px;}.nav-title{font-size:18px;}.nbtn{padding:6px 10px;font-size:11px;}.desk-admin{display:none!important;}.mob-admin{display:block!important;}.pgrid{grid-template-columns:1fr;}.mysp-profile{flex-direction:column;text-align:center;}.modal-box{padding:24px 18px;}.cgrid{grid-template-columns:1fr;}.user-pill-name{display:none;}.shayari-tools{flex-direction:column;align-items:stretch;}.btn-translate{justify-content:center;}.gmail-field .finp{padding-right:110px;}.phonepe-card,.admin-phonepe{flex-direction:column;text-align:center;}.admin-phonepe .ap-num{font-size:16px;}.pending-card-actions{flex-direction:column;}.btn-approve,.btn-reject{width:100%;justify-content:center;}}
+        .mob-admin{display:none!important;}
+    </style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+<div class="toast-box" id="toastBox"></div>
+<nav class="navbar" id="navbar"><div class="nav-brand" onclick="goHome()"><div class="nav-logo">ش</div><span class="nav-title">Shayarana</span></div><div class="nav-right" id="navRight"></div></nav>
+
+<!-- HOME -->
+<div class="page active" id="pgHome">
+    <section class="hero"><div class="hero-ring"></div><div class="hero-ring"></div>
+        <div class="hero-badge"><i class="fas fa-feather-pointed"></i> Urdu Shayari ka Behtareen Muqaam</div>
+        <h1>Dil Ki Baatein,<br><span class="gld">Alfaaz Mein</span></h1>
+        <div class="hero-urdu">الفاظ میں دل کی باتیں</div>
+        <p class="hero-sub">Mohabbat, dard, aur zindagi ke jazobaat ko lafzon ka roop dein. Apni shayari duniya ke saamne pesh karein.</p>
+        <div class="hero-btns"><button class="nbtn nbtn-gold" onclick="onWriteClick()" style="font-size:15px;padding:14px 30px;"><i class="fas fa-pen-fancy"></i> Apni Shayari Likho</button><button class="nbtn nbtn-outline" onclick="scrollToPoets()" style="font-size:15px;padding:13px 28px;"><i class="fas fa-book-open"></i> Khaas Shayari Padho</button></div>
+        <div class="hero-arrow"><span>Neeche Scroll Karein</span><i class="fas fa-chevron-down"></i></div>
+    </section>
+    <section class="sec" id="secPoets"><div class="sec-in"><div class="sec-head rv"><div class="sec-label">Mashhoor Shayer</div><h2 class="sec-title">Khaas Shayari ke <span style="color:var(--gold)">Sartaaj</span></h2></div><div class="pgrid" id="poetsGrid"></div></div></section>
+    <div class="divider rv"><div class="ln"></div><div class="dm"></div><div class="ln"></div></div>
+    <section class="sec" id="secComm"><div class="sec-in"><div class="sec-head rv"><div class="sec-label">Aapki Mehfil</div><h2 class="sec-title">Logon Ki <span style="color:var(--gold)">Shayari</span></h2><p class="sec-desc">Sirf admin dwara approve ki gayi shayari yahan dikhti hai</p></div><div class="cgrid" id="commGrid"></div></div></section>
+    <footer class="ftr"><div class="ftr-brand">Shayarana</div><p class="ftr-txt">Dil ki baatein, alfaaz mein &copy; 2024</p><p class="ftr-txt" style="margin-top:6px;"><button class="nbtn mob-admin" onclick="openAdminModal()" style="font-size:11px;padding:5px 12px;color:var(--accent);"><i class="fas fa-shield-halved"></i> Admin</button></p></footer>
+</div>
+
+<!-- MY SHAYARI -->
+<div class="page" id="pgMy"><div class="mysp"><div class="mysp-in">
+    <div class="mysp-profile" id="myProfile"></div>
+    <div id="successCardArea"></div>
+    <div class="phonepe-card"><div class="phonepe-icon"><i class="fas fa-mobile-screen-button"></i></div><div class="phonepe-info"><h4><i class="fas fa-bolt"></i> PhonePe se Payment Karein</h4><p>Shayari publish karne ke liye pehle payment karein:</p><div class="phonepe-num"><i class="fas fa-phone"></i> 9122464202</div> <button class="phonepe-copy" onclick="copyPhone()"><i class="fas fa-copy"></i> Copy</button></div></div>
+    <div class="write-box"><h3><i class="fas fa-pen-nib"></i> Nayi Shayari Likhiye</h3>
+        <div class="fg"><label>Shayari ka Naam <span class="req">*</span></label><input type="text" class="finp" id="sTitle" placeholder="Apni shayari ka naam"></div>
+        <div class="fg"><label>Apni Shayari <span class="req">*</span></label><textarea class="finp" id="sText" placeholder="Yahan Roman mein likhiye..."></textarea></div>
+        <div class="shayari-tools"><button type="button" class="btn-translate" onclick="translateToUrdu()"><i class="fas fa-language"></i> Roman se Urdu Translate</button><span class="shayari-hint"><i class="fas fa-info-circle"></i> Roman likho, button dabao, Urdu ho jayega!</span></div>
+        <button type="button" class="btn-sub" onclick="submitShayari()"><i class="fas fa-paper-plane"></i> Shayari Bhejiye</button>
+    </div>
+    <div class="my-list"><h3><i class="fas fa-book-open"></i> Aapki Shayariyan</h3><div id="myList"></div></div>
+</div></div></div>
+
+<!-- ADMIN -->
+<div class="page" id="pgAdmin"><div class="admp"><div class="admp-in">
+    <div class="sec-head"><div class="sec-label"><i class="fas fa-shield-halved"></i> Admin Panel</div><h2 class="sec-title">Sabhi <span style="color:var(--gold)">Data</span></h2></div>
+    <div class="admin-phonepe"><div class="ap-icon"><i class="fas fa-mobile-screen-button"></i></div><div class="ap-info"><h3><i class="fas fa-bolt"></i> PhonePe Payment</h3><p>Log yahan PhonePe kar sakte hain:</p><div class="ap-num"><i class="fas fa-phone"></i> 9122464202</div></div></div>
+    <div class="astats" id="admStats"></div>
+    <!-- PENDING SHAYARI - APPROVE SECTION -->
+    <div class="pending-section" id="pendingSection"></div>
+    <!-- APPROVED SHAYARI TABLE -->
+    <div class="approved-section"><h3><i class="fas fa-check-circle"></i> Published Shayariyan</h3></div>
+    <div class="atbl-wrap"><div class="atbl-head"><h3>Published Data</h3><button class="nbtn-logout" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Logout</button></div><div style="overflow-x:auto;"><table class="atbl"><thead><tr><th>#</th><th>Naam</th><th>Umar</th><th>Pata</th><th>Gmail</th><th>Shayari Naam</th><th>Shayari</th><th>Date</th><th>Action</th></tr></thead><tbody id="admBody"></tbody></table></div></div>
+</div></div></div>
+
+<!-- AUTH MODAL -->
+<div class="modal-bg" id="authModal"><div class="modal-box">
+    <button class="modal-x" onclick="closeAuthModal()"><i class="fas fa-times"></i></button>
+    <h2>Shayarana Mein Swagat</h2><p class="mdesc">Account banao ya login karo</p>
+    <button class="google-btn" onclick="openGoogleModal()"><svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>Continue with Google</button>
+    <div class="or-divider"><div class="or-line"></div><span class="or-text">ya</span><div class="or-line"></div></div>
+    <div class="tabs"><button class="tab-b on" id="tabBtnSignup" onclick="switchAuthTab('signup')">Account Banao</button><button class="tab-b" id="tabBtnLogin" onclick="switchAuthTab('login')">Login Karo</button></div>
+    <div class="tab-pane on" id="paneSignup"><div class="fg"><label>Naam *</label><input type="text" class="finp" id="sgName"></div><div class="fg"><label>Gmail *</label><input type="email" class="finp" id="sgEmail"></div><div class="fg"><label>Umar *</label><input type="number" class="finp" id="sgAge" min="10" max="120"></div><div class="fg"><label>Pata *</label><input type="text" class="finp" id="sgAddr"></div><div class="fg"><label>Password *</label><div class="pass-wrap"><input type="password" class="finp" id="sgPass" placeholder="Min 4"><button type="button" class="pass-toggle" onclick="togglePass('sgPass',this)"><i class="fas fa-eye"></i></button></div></div><button type="button" class="btn-sub" onclick="handleSignup()"><i class="fas fa-user-plus"></i> Account Banao</button></div>
+    <div class="tab-pane" id="paneLogin"><div class="fg"><label>Gmail</label><input type="email" class="finp" id="liEmail"></div><div class="fg"><label>Password</label><div class="pass-wrap"><input type="password" class="finp" id="liPass"><button type="button" class="pass-toggle" onclick="togglePass('liPass',this)"><i class="fas fa-eye"></i></button></div></div><button type="button" class="btn-sub" onclick="handleLogin()"><i class="fas fa-sign-in-alt"></i> Login Karo</button></div>
+</div></div>
+
+<!-- GOOGLE MODAL -->
+<div class="modal-bg" id="googleModal"><div class="modal-box google-modal">
+    <button class="modal-x" onclick="closeGoogleModal()"><i class="fas fa-times"></i></button>
+    <div class="google-header"><div class="google-logo-big"><svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg></div><h2>Google se Sign In</h2><p>Apni Gmail details likhiye</p></div>
+    <div class="fg"><label>Naam *</label><input type="text" class="finp" id="gName"></div>
+    <div class="fg"><label>Gmail *</label><div class="gmail-field"><input type="text" class="finp" id="gGmail"><span class="gmail-suffix">@gmail.com</span></div></div>
+    <div class="fg"><label>Umar *</label><input type="number" class="finp" id="gAge" min="10" max="120"></div>
+    <div class="fg"><label>Pata *</label><input type="text" class="finp" id="gAddr"></div>
+    <button type="button" class="btn-sub" style="background:linear-gradient(135deg,#4285F4,#2B63C3);" onclick="handleGoogleSignup()"><i class="fab fa-google"></i> Google se Continue</button>
+</div></div>
+
+<!-- ADMIN MODAL -->
+<div class="modal-bg" id="adminModal"><div class="modal-box">
+    <button class="modal-x" onclick="closeAdminModal()"><i class="fas fa-times"></i></button>
+    <h2>Admin Login</h2><p class="mdesc">Sirf authorized log</p>
+    <div class="fg"><label>Username</label><input type="text" class="finp" id="admUser"></div>
+    <div class="fg"><label>Password</label><div class="pass-wrap"><input type="password" class="finp" id="admPass"><button type="button" class="pass-toggle" onclick="togglePass('admPass',this)"><i class="fas fa-eye"></i></button></div></div>
+    <button type="button" class="btn-sub" style="background:linear-gradient(135deg,var(--accent),#a01010);" onclick="handleAdminLogin()"><i class="fas fa-lock"></i> Login Karein</button>
+</div></div>
+
+<script>
+var UD={"main":"میں","mein":"میں","aap":"آپ","tum":"تم","dil":"دل","muhabbat":"محبت","mohabbat":"محبت","pyar":"پیار","ishq":"عشق","zindagi":"زندگی","duniya":"دنیا","khuda":"خدا","dard":"درد","gham":"غم","khushi":"خوشی","khwab":"خواب","rooh":"روح","jaan":"جان","tanha":"تنہا","sharab":"شراب","nasha":"نشہ","sukoon":"سکون","judai":"جدائی","kya":"کیا","hai":"ہے","hain":"ہیں","nahi":"نہیں","nahin":"نہیں","ho":"ہو","aur":"اور","ya":"یا","lekin":"لیکن","phir":"پھر","agar":"اگر","karo":"کرو","karein":"کریں","likho":"لکھو","se":"سے","ka":"کا","ki":"کی","ke":"کے","ko":"کو","bhi":"بھی","hi":"ہی","par":"پر","mera":"میرا","meri":"میری","tera":"تیرا","teri":"تیری","apna":"اپنا","apni":"اپنی","koi":"کوئی","sab":"سب","bahut":"بہت","waqt":"وقت","raat":"رات","din":"دن","aag":"آگ","paani":"پانی","yaad":"یاد","bolo":"بولو","arif":"عارف","iqbal":"اقبال","ghalib":"غالب","meer":"میر","faiz":"فیض","josh":"جوش","firaq":"فراق","maqam":"مقام","mukaam":"مقام","alfaaz":"الفاظ","lafzon":"لفظوں","taqdeer":"تقدیر","khudi":"خودی","kalam":"قلم","shayar":"شاعر","shayari":"شاعری","nazm":"نظم","ghazal":"غزل","husn":"حسن","aankhein":"آنکھیں","zubaan":"زبان","chehra":"چہرہ","zulfon":"زلفوں","saaye":"سائے","kadam":"قدم","bande":"بندے","bulandi":"بلندی","khwaish":"خواہش","armaan":"ارمان","rehte":"رہتے","hona":"ہونا","pooche":"پوچھے","chahe":"چاہے","kaha":"کہا","diya":"دیا","liya":"لیا","gaya":"گیا","mila":"ملا","mile":"ملے","rakha":"رکھا","rakhe":"رکھے","sach":"سچ","jhooth":"جھوٹ","zinda":"زندہ","aashiq":"عاشق","deewana":"دیوانہ","bewafa":"بےوفا","wafa":"وفا","shikwa":"شکوہ","jawab":"جواب","jawaab":"جواب","farishta":"فرشتہ","musafir":"مسافر","dua":"دعا","saza":"سزا","jannat":"جنت","maut":"موت","insaan":"انسان","aasmaan":"آسمان","zameen":"زمین","chaand":"چاند","suraj":"سورج","phool":"پھول","dariya":"دریا","hawa":"ہوا","baarish":"بارش","roshni":"روشنی","andhera":"اندھیرا","pata":"پتہ","baat":"بات","baatein":"باتیں","manzil":"منزل","jazbaat":"جذبات","khoon":"خون","banda":"بندہ","aaj":"آج","kal":"کل","subah":"صبح","shaam":"شام","hazaar":"ہزار","hazaaron":"ہزاروں","hazaron":"ہزاروں","ek":"ایک","do":"دو","theek":"ٹھیک","galat":"غلط","sahi":"صحیح","achha":"اچھا","achhi":"اچھی","itna":"اتنا","kyunki":"کیونکہ","mein":"میں","hun":"ہوں","hoon":"ہوں","tha":"تھا","thi":"تھی","the":"تھے","sakta":"سکتا","sakte":"سکتے","chahiye":"چاہیے","kab":"کب","kyun":"کیوں","kaisa":"کیسا","kitna":"کتنا","zyada":"زیادہ","kam":"کم","sirf":"صرف","har":"ہر","pehle":"پہلے","baad":"بعد","jab":"جب","tab":"تب","ab":"اب","tak":"تک","ne":"نے","wala":"والا","wali":"والی","wale":"والے","ek":"ایک","sau":"سو","behtareen":"بہترین","mubaarak":"مبارک","shukriya":"شکریہ","ummeed":"امید","umid":"امید","dosti":"دوستی","dost":"دوست","yaar":"یار","ghar":"گھر","alvida":"الوداع","musafir":"مسافر","zaalim":"ظالم","meharbaan":"مہربان","karam":"کرم"};
+var charMap={"kh":"خ","gh":"غ","sh":"ش","ch":"چ","zh":"ژ","th":"تھ","dh":"دھ","aa":"ا","ai":"ائ","au":"اؤ","ee":"ی","oo":"و","a":"ا","b":"ب","c":"ک","d":"د","e":"ے","f":"ف","g":"گ","h":"ہ","i":"ی","j":"ج","k":"ک","l":"ل","m":"م","n":"ن","o":"و","p":"پ","q":"ق","r":"ر","s":"س","t":"ت","u":"و","v":"و","w":"و","y":"ی","z":"ز"};
+function transliterateWord(w){var l=w.toLowerCase().replace(/[.,!?;:'"()\-]/g,'');if(!l)return w;if(UD[l])return UD[l];var r='',i=0;while(i<l.length){var two=l.substr(i,2),one=l.substr(i,1);if(charMap[two]){r+=charMap[two];i+=2;}else if(charMap[one]){r+=charMap[one];i+=1;}else{r+=one;i+=1;}}return r;}
+function romanToUrdu(t){return t.split(/(\s+)/).map(function(p){if(/^\s+$/.test(p))return p;return transliterateWord(p);}).join('');}
+
+var _cu=null;
+function gs(k){try{var d=localStorage.getItem(k);return d?JSON.parse(d):[];}catch(e){return[];}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function getUsers(){return gs('shr_users');}function setUsers(u){ss('shr_users',u);}
+function getShayaris(){return gs('shr_data');}function setShayaris(d){ss('shr_data',d);}
+function getCurrUser(){if(_cu)return _cu;try{var d=localStorage.getItem('shr_curr');if(d){_cu=JSON.parse(d);return _cu;}}catch(e){}return null;}
+function setCurrUser(u){_cu=u;ss('shr_curr',u);}
+function clearCurrUser(){_cu=null;try{localStorage.removeItem('shr_curr');}catch(e){}}
+
+function toast(msg,type){type=type||'inf';var c=document.getElementById('toastBox'),t=document.createElement('div');t.className='toast '+type;var ic={suc:'fa-check-circle',err:'fa-exclamation-circle',inf:'fa-info-circle'};t.innerHTML='<i class="fas '+(ic[type]||'fa-info-circle')+'"></i> '+msg;c.appendChild(t);setTimeout(function(){if(t.parentNode)t.remove();},3600);}
+function togglePass(id,btn){var i=document.getElementById(id),ic=btn.querySelector('i');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash';}else{i.type='password';ic.className='fas fa-eye';}}
+function showPage(id){var p=document.querySelectorAll('.page');for(var i=0;i<p.length;i++)p[i].classList.remove('active');var el=document.getElementById(id);if(el)el.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function goHome(){showPage('pgHome');renderNav();}
+function scrollToPoets(){document.getElementById('secPoets').scrollIntoView({behavior:'smooth'});}
+function copyPhone(){navigator.clipboard.writeText('9122464202').then(function(){toast('Number copy ho gaya!','suc');}).catch(function(){toast('9122464202 copy karein','inf');});}
+function translateToUrdu(){var el=document.getElementById('sText'),txt=el.value.trim();if(!txt){toast('Pehle kuch likhiye!','err');return;}el.value=romanToUrdu(txt);toast('Urdu mein translate ho gaya!','suc');}
+
+function renderNav(){var u=getCurrUser(),b=document.getElementById('navRight');if(u){b.innerHTML='<button class="nbtn nbtn-outline" onclick="onWriteClick()"><i class="fas fa-pen-nib"></i> Meri Shayari</button><div class="user-pill"><div class="user-pill-avatar">'+u.name.charAt(0).toUpperCase()+'</div><span class="user-pill-name">'+u.name+'</span></div><button class="nbtn-logout" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>';}else{b.innerHTML='<button class="nbtn nbtn-outline" onclick="onWriteClick()"><i class="fas fa-pen-nib"></i> Shayari Likho</button><button class="nbtn nbtn-admin desk-admin" onclick="openAdminModal()"><i class="fas fa-shield-halved"></i> Admin</button>';}}
+function onWriteClick(){var u=getCurrUser();if(u){showPage('pgMy');renderMyPage();}else{openAuthModal();}}
+function openAuthModal(){document.getElementById('authModal').classList.add('show');switchAuthTab('signup');document.body.style.overflow='hidden';}
+function closeAuthModal(){document.getElementById('authModal').classList.remove('show');document.body.style.overflow='';}
+function switchAuthTab(tab){var bs=document.getElementById('tabBtnSignup'),bl=document.getElementById('tabBtnLogin'),ps=document.getElementById('paneSignup'),pl=document.getElementById('paneLogin');if(tab==='signup'){bs.classList.add('on');bl.classList.remove('on');ps.classList.add('on');pl.classList.remove('on');}else{bl.classList.add('on');bs.classList.remove('on');pl.classList.add('on');ps.classList.remove('on');}}
+function openGoogleModal(){closeAuthModal();document.getElementById('googleModal').classList.add('show');document.body.style.overflow='hidden';}
+function closeGoogleModal(){document.getElementById('googleModal').classList.remove('show');document.body.style.overflow='';}
+
+function handleSignup(){var n=document.getElementById('sgName').value.trim(),e=document.getElementById('sgEmail').value.trim().toLowerCase(),a=document.getElementById('sgAge').value.trim(),ad=document.getElementById('sgAddr').value.trim(),p=document.getElementById('sgPass').value;if(!n||!e||!a||!ad||!p){toast('Saari details zaroori!','err');return;}if(p.length<4){toast('Password min 4!','err');return;}var age=parseInt(a);if(isNaN(age)||age<10||age>120){toast('Sahi umar!','err');return;}var users=getUsers();for(var i=0;i<users.length;i++){if(users[i].email===e){toast('Ye Gmail pehle se! Login karo.','err');return;}}var nu={id:Date.now(),name:n,email:e,age:age,address:ad,password:p};users.push(nu);setUsers(users);setCurrUser({id:nu.id,name:n,email:e,age:age,address:ad});closeAuthModal();toast('Account ban gaya!','suc');renderNav();showPage('pgMy');renderMyPage();}
+function handleLogin(){var e=document.getElementById('liEmail').value.trim().toLowerCase(),p=document.getElementById('liPass').value;if(!e||!p){toast('Gmail aur password!','err');return;}var users=getUsers(),found=null;for(var i=0;i<users.length;i++){if(users[i].email===e&&users[i].password===p){found=users[i];break;}}if(!found){var mb=document.querySelector('#authModal .modal-box');mb.classList.add('shake');setTimeout(function(){mb.classList.remove('shake');},500);toast('Galat Gmail ya password!','err');return;}setCurrUser({id:found.id,name:found.name,email:found.email,age:found.age,address:found.address,isGoogle:found.isGoogle||false});closeAuthModal();toast('Khush aamdeed, '+found.name+'!','suc');renderNav();showPage('pgMy');renderMyPage();}
+function handleGoogleSignup(){var n=document.getElementById('gName').value.trim(),g=document.getElementById('gGmail').value.trim(),a=document.getElementById('gAge').value.trim(),ad=document.getElementById('gAddr').value.trim();if(!n||!g||!a||!ad){toast('Saari details zaroori!','err');return;}var age=parseInt(a);if(isNaN(age)||age<10||age>120){toast('Sahi umar!','err');return;}var fg=g.toLowerCase().replace(/\s/g,'')+'@gmail.com';var users=getUsers();for(var i=0;i<users.length;i++){if(users[i].email===fg){toast('Ye Gmail pehle se!','err');return;}}var nu={id:Date.now(),name:n,email:fg,age:age,address:ad,password:'G'+Date.now().toString(36),isGoogle:true};users.push(nu);setUsers(users);setCurrUser({id:nu.id,name:n,email:fg,age:age,address:ad,isGoogle:true});closeGoogleModal();toast('Google se account ban gaya!','suc');renderNav();showPage('pgMy');renderMyPage();}
+function doLogout(){clearCurrUser();toast('Logout.','inf');renderNav();showPage('pgHome');}
+
+function renderMyPage(){var u=getCurrUser();if(!u)return;var gb=u.isGoogle?' <span style="background:rgba(66,133,244,0.12);color:#4285F4;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;"><i class="fab fa-google"></i> Google</span>':'';document.getElementById('myProfile').innerHTML='<div class="mysp-avt">'+u.name.charAt(0).toUpperCase()+'</div><div class="mysp-info"><h2>'+u.name+gb+'</h2><p><i class="fas fa-map-marker-alt"></i> '+u.address+' &bull; <i class="fas fa-birthday-cake"></i> '+u.age+' saal &bull; <i class="fas fa-envelope"></i> '+u.email+'</p></div>';document.getElementById('successCardArea').innerHTML='';renderMyList();}
+
+function renderMyList(){var u=getCurrUser();if(!u)return;var all=getShayaris(),mine=[];for(var i=0;i<all.length;i++){if(all[i].userId===u.id)mine.push(all[i]);}var box=document.getElementById('myList');if(mine.length===0){box.innerHTML='<div class="no-data"><i class="fas fa-feather-pointed"></i><h3 style="color:var(--fg);margin-bottom:6px;">Abhi koi shayari nahi</h3><p>Upar jaakar pehli shayari likhein!</p></div>';return;}var html='';for(var j=mine.length-1;j>=0;j--){var e=mine[j];var badge=e.status==='approved'?'<span class="badge-approved"><i class="fas fa-check-circle"></i> Published</span>':'<span class="badge-pending"><i class="fas fa-clock"></i> Admin ki manzuri ka intezaar</span>';html+='<div class="my-item"><div class="my-item-top"><span class="my-item-title"><i class="fas fa-bookmark"></i> '+e.title+'</span><span class="my-item-date">'+badge+'</span></div><div class="my-item-text">'+e.shayari+'</div><div class="my-item-acts"><button class="btn-del" onclick="delMyShayari('+e.id+')"><i class="fas fa-trash"></i> Delete</button></div></div>';}box.innerHTML=html;}
+
+/* SUBMIT - Status PENDING */
+function submitShayari(){var u=getCurrUser();if(!u){toast('Pehle login karo!','err');openAuthModal();return;}var title=document.getElementById('sTitle').value.trim(),shayari=document.getElementById('sText').value.trim();if(!title){toast('Shayari ka naam!','err');return;}if(!shayari){toast('Shayari likhiye!','err');return;}
+var entry={id:Date.now(),userId:u.id,name:u.name,age:u.age,address:u.address,email:u.email,title:title,shayari:shayari,isGoogle:u.isGoogle||false,status:'pending',date:new Date().toLocaleDateString('hi-IN',{year:'numeric',month:'long',day:'numeric'})};
+var data=getShayaris();data.push(entry);setShayaris(data);
+document.getElementById('successCardArea').innerHTML='<div class="success-card"><div class="sc-icon"><i class="fas fa-clock"></i></div><h4>Shayari Bheji Gayi!</h4><div class="sc-title"><i class="fas fa-bookmark"></i> '+title+'</div><div class="sc-shayari">'+shayari+'</div><div class="sc-hint"><i class="fas fa-hourglass-half"></i> Admin jab tak publish nahi karenge, samne nahi dikhegi</div></div>';
+document.getElementById('sTitle').value='';document.getElementById('sText').value='';renderMyList();}
+
+function delMyShayari(id){var data=getShayaris(),nd=[];for(var i=0;i<data.length;i++){if(data[i].id!==id)nd.push(data[i]);}setShayaris(nd);renderMyList();document.getElementById('successCardArea').innerHTML='';toast('Delete ho gayi.','inf');}
+
+/* ADMIN */
+function openAdminModal(){document.getElementById('adminModal').classList.add('show');document.body.style.overflow='hidden';}
+function closeAdminModal(){document.getElementById('adminModal').classList.remove('show');document.body.style.overflow='';}
+function handleAdminLogin(){var u=document.getElementById('admUser').value.trim(),p=document.getElementById('admPass').value.trim();if(u==='arif iqbal'&&p==='1518'){closeAdminModal();toast('Admin login kamyab!','suc');showPage('pgAdmin');renderAdmin();}else{var mb=document.querySelector('#adminModal .modal-box');mb.classList.add('shake');setTimeout(function(){mb.classList.remove('shake');},500);toast('Galat username ya password!','err');}}
+function logoutAdmin(){goHome();toast('Admin logout.','inf');}
+
+function renderAdmin(){
+    var data=getShayaris(),users=getUsers();
+    var pending=[],approved=[];
+    for(var i=0;i<data.length;i++){if(data[i].status==='approved')approved.push(data[i]);else pending.push(data[i]);}
+
+    // Stats
+    document.getElementById('admStats').innerHTML='<div class="astat"><div class="anum pending-num">'+pending.length+'</div><div class="alab">Pending Shayariyan</div></div><div class="astat"><div class="anum approved-num">'+approved.length+'</div><div class="alab">Published Shayariyan</div></div><div class="astat"><div class="anum">'+data.length+'</div><div class="alab">Kul Shayariyan</div></div><div class="astat"><div class="anum">'+users.length+'</div><div class="alab">Registered Users</div></div>';
+
+    // PENDING SECTION - With Approve/Reject buttons
+    var ps=document.getElementById('pendingSection');
+    if(pending.length===0){
+        ps.innerHTML='<div class="pending-section"><h3><i class="fas fa-clock" style="color:var(--pending)"></i> Pending Shayariyan <span class="count-badge">0</span></h3><div class="no-data" style="padding:30px;"><i class="fas fa-check-double"></i><h3 style="color:var(--approved);">Sab shayariyan publish hain!</h3><p>Koi pending shayari nahi hai.</p></div></div>';
+    } else {
+        var ph='<div class="pending-section"><h3><i class="fas fa-clock" style="color:var(--pending)"></i> Pending Shayariyan <span class="count-badge">'+pending.length+'</span></h3>';
+        for(var j=0;j<pending.length;j++){
+            var pe=pending[j];
+            var gIcon=pe.isGoogle?' <i class="fab fa-google" style="color:#4285F4;font-size:10px;"></i>':'';
+            ph+='<div class="pending-card">'+
+                '<div class="pending-card-header">'+
+                    '<div class="pending-card-user">'+
+                        '<div class="pending-card-avatar">'+pe.name.charAt(0).toUpperCase()+'</div>'+
+                        '<div class="pending-card-user-info"><div class="name">'+pe.name+gIcon+'</div><div class="details">'+pe.address+' &bull; '+pe.age+' saal &bull; '+pe.email+'</div></div>'+
+                    '</div>'+
+                    '<div class="pending-card-title"><i class="fas fa-bookmark"></i> '+pe.title+'</div>'+
+                '</div>'+
+                '<div class="pending-card-shayari">'+pe.shayari+'</div>'+
+                '<div class="pending-card-actions">'+
+                    '<button class="btn-approve" onclick="approveShayari('+pe.id+')"><i class="fas fa-check-circle"></i> Publish Karein</button>'+
+                    '<button class="btn-reject" onclick="rejectShayari('+pe.id+')"><i class="fas fa-times-circle"></i> Reject</button>'+
+                '</div>'+
+            '</div>';
+        }
+        ph+='</div>';
+        ps.innerHTML=ph;
+    }
+
+    // APPROVED TABLE
+    var tbody=document.getElementById('admBody');
+    if(approved.length===0){
+        tbody.innerHTML='<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--fg-muted);">Koi published shayari nahi hai.</td></tr>';
+        return;
+    }
+    var th='';
+    for(var k=0;k<approved.length;k++){
+        var d=approved[k];
+        var gIcon2=d.isGoogle?' <i class="fab fa-google" style="color:#4285F4;font-size:10px;"></i>':'';
+        th+='<tr><td>'+(k+1)+'</td><td><strong>'+d.name+'</strong></td><td>'+d.age+'</td><td>'+d.address+'</td><td style="font-size:10px;color:var(--fg-muted);">'+d.email+gIcon2+'</td><td>'+d.title+'</td><td class="sh-cell">'+d.shayari+'</td><td style="font-size:10px;color:var(--fg-muted);white-space:nowrap;">'+d.date+'</td><td><button class="adm-del" onclick="admDel('+d.id+')"><i class="fas fa-trash"></i></button></td></tr>';
+    }
+    tbody.innerHTML=th;
+}
+
+/* APPROVE SHAYARI */
+function approveShayari(id){
+    var data=getShayaris();
+    for(var i=0;i<data.length;i++){
+        if(data[i].id===id){data[i].status='approved';break;}
+    }
+    setShayaris(data);
+    renderAdmin();renderCommunity();
+    toast('Shayari publish ho gayi! Ab samne dikhegi.','suc');
+}
+
+/* REJECT SHAYARI */
+function rejectShayari(id){
+    var data=getShayaris();
+    var nd=[];
+    for(var i=0;i<data.length;i++){if(data[i].id!==id)nd.push(data[i]);}
+    setShayaris(nd);
+    renderAdmin();renderMyList();
+    toast('Shayari reject ho gayi.','inf');
+}
+
+function admDel(id){var data=getShayaris(),nd=[];for(var i=0;i<data.length;i++){if(data[i].id!==id)nd.push(data[i]);}setShayaris(nd);renderAdmin();renderCommunity();toast('Delete ho gayi.','inf');}
+
+/* POETS */
+var POETS=[{name:"Allama Iqbal",title:"Shair-e-Mashriq",avt:"ع",cls:"c1",tag:"Fikr-o-Nazm",shayari:"خودی کو کر بلند اتنا کہ ہر تقدیر سے پہلے\ nخدا بندے سے پوچھے بتا تیری رضا کیا ہے",trans:"Apni khudi ko itna buland karo..."},{name:"Mirza Ghalib",title:"Shair-e-Rekhta",avt:"غ",cls:"c2",tag:"Ghazal",shayari:"ہزاروں خواہشیں ایسی کہ ہر خواہش پہ دم نکلے\ nبہت نکلے مرے آرمان لیکن پھر بھی کم نکلے",trans:"Hazaaron khwahishein aisi..."},{name:"Meer Taqi Meer",title:"Khuda-e-Sukhan",avt:"م",cls:"c3",tag:"Dard",shayari:"نہیں مجھ سے ظالم تجھ کو بھلایا جاتا ہے\ nتری صورت کو آنکھوں سے لگایا جاتا ہے",trans:"Nahi mujh se zaalim..."},{name:"Firaq Gorakhpuri",title:"Sahitya Akademi",avt:"ف",cls:"c4",tag:"Romantic",shayari:"تری زلفوں کے سایے میں حواس مر گئے\ nکہیں پھول کھلے کہیں پرندے مرے",trans:"Tere zulfon ke saaye mein..."},{name:"Faiz Ahmed Faiz",title:"Lenin Peace Prize",avt:"ف",cls:"c5",tag:"Inqilabi",shayari:"بول کہ لب آزاد ہیں تیرے\ nبول زبان اب تک تیری ہے",trans:"Bol ke lab aazaad hain tere..."},{name:"Josh Malihabadi",title:"Shair-e-Inqilab",avt:"ج",cls:"c6",tag:"Hamdardi",shayari:"میں نے کیا خواب دیکھا رات کوئی بات رہ گئی\ nآگ سی دل میں لگی ہے بجھے نہ جام ہے",trans:"Aag si dil mein lagi hai..."}];
+function renderPoets(){var h='';for(var i=0;i<POETS.length;i++){var p=POETS[i];h+='<div class="pcard rv"><div class="pcard-top"><div class="pavt '+p.cls+'">'+p.avt+'</div><div class="pinfo"><h3>'+p.name+'</h3><span>'+p.title+'</span></div></div><div class="pshayari">'+p.shayari+'</div><div class="ptrans">'+p.trans+'</div><span class="ptag">'+p.tag+'</span></div>';}document.getElementById('poetsGrid').innerHTML=h;}
+
+/* COMMUNITY - Sirf APPROVED dikhenge */
+function renderCommunity(){
+    var data=getShayaris(),approved=[];
+    for(var i=0;i<data.length;i++){if(data[i].status==='approved')approved.push(data[i]);}
+    var grid=document.getElementById('commGrid');
+    if(approved.length===0){grid.innerHTML='<div class="no-data" style="grid-column:1/-1;"><i class="fas fa-feather-pointed"></i><h3 style="color:var(--fg);margin-bottom:6px;">Abhi koi published shayari nahi hai</h3><p>Jab admin shayariyan publish karenge, yahan dikhegi.</p></div>';return;}
+    var h='';for(var j=approved.length-1;j>=0;j--){var d=approved[j];h+='<div class="ccard rv"><div class="ccard-shayari">'+d.shayari+'</div><div class="ccard-foot"><div class="ccard-author"><div class="cavt">'+d.name.charAt(0).toUpperCase()+'</div><div><div class="cau-name">'+d.name+'</div><div class="cau-addr"><i class="fas fa-map-marker-alt"></i> '+d.address+' &bull; '+d.age+' saal</div></div></div><span class="ccard-title">'+d.title+'</span></div></div>';}grid.innerHTML=h;observeReveals();
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.modal-bg').forEach(function(m){m.addEventListener('click',function(e){if(e.target===this){this.classList.remove('show');document.body.style.overflow='';}});});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.querySelectorAll('.modal-bg.show').forEach(function(m){m.classList.remove('show');});document.body.style.overflow='';}});
+    renderPoets();renderCommunity();renderNav();observeReveals();initParticles();
+    var eu=getCurrUser();if(eu){var au=getUsers(),ex=false;for(var i=0;i<au.length;i++){if(au[i].id===eu.id){ex=true;break;}}if(!ex){clearCurrUser();renderNav();}}
+});
+function observeReveals(){var els=document.querySelectorAll('.rv:not(.vis)');var obs=new IntersectionObserver(function(entries){for(var i=0;i<entries.length;i++){if(entries[i].isIntersecting)entries[i].target.classList.add('vis');}},{threshold:0.1,rootMargin:'0px 0px -30px 0px'});for(var j=0;j<els.length;j++)obs.observe(els[j]);}
+window.addEventListener('scroll',function(){document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>80);});
+function initParticles(){var canvas=document.getElementById('bgCanvas'),ctx=canvas.getContext('2d'),particles=[],mx=0,my=0;function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}resize();window.addEventListener('resize',resize);document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;});for(var i=0;i<70;i++){particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,sz:Math.random()*2+0.5,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,op:Math.random()*0.5+0.1,cl:Math.random()>0.7?'212,166,70':'240,236,226'});}function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);for(var i=0;i<particles.length;i++){var p=particles[i];var dx=mx-p.x,dy=my-p.y,dist=Math.sqrt(dx*dx+dy*dy);if(dist<200){p.x+=dx*0.001;p.y+=dy*0.001;}p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,Math.max(0.5,p.sz),0,Math.PI*2);ctx.fillStyle='rgba('+p.cl+','+p.op+')';ctx.fill();}for(var i=0;i<particles.length;i++){for(var j=i+1;j<particles.length;j++){var dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<120){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle='rgba(212,166,70,'+(0.06*(1-d/120))+')';ctx.lineWidth=0.5;ctx.stroke();}}}requestAnimationFrame(draw);}draw();}
+</script>
+</body>
+</html>
